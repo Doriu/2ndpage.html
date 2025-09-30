@@ -6,7 +6,6 @@
     <title>Sign Up for Softness</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <style>
-        /* Your original CSS from storefront.html, copied here to maintain consistency */
         body {
             font-family: "Comic Sans MS", "Comic Sans", cursive;
             margin: 0;
@@ -93,6 +92,13 @@
             text-decoration: none;
             color: white;
         }
+        
+        .error-message {
+            color: #FF0000; 
+            font-size: 0.85em;
+            margin-top: 0.25rem;
+            display: none; 
+        }
     </style>
 </head>
 <body>
@@ -119,23 +125,31 @@
     <main>
         <section class="signup-container">
             <h2 class="text-center mb-4" style="color: #4CAF50;">Create Your Account</h2>
-            <form>
+            <form onsubmit="return validateForm()">
                 <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
-                    <input type="text" class="form-control" id="username" placeholder="Choose a username" required>
+                    <input type="text" class="form-control" id="username" placeholder="Choose a username" oninput="resetValidation('username')">
+                    <div id="username-error" class="error-message"></div>
                 </div>
+                
                 <div class="mb-3">
                     <label for="email" class="form-label">Email address</label>
-                    <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+                    <input type="text" class="form-control" id="email" placeholder="name@example.com" oninput="resetValidation('email')">
+                    <div id="email-error" class="error-message"></div>
                 </div>
+                
                 <div class="mb-3">
                     <label for="password" class="form-label">Password</label>
-                    <input type="password" class="form-control" id="password" placeholder="Create a password" required>
+                    <input type="password" class="form-control" id="password" placeholder="Create a password" oninput="resetValidation('password')">
+                    <div id="password-error" class="error-message"></div>
                 </div>
+                
                 <div class="mb-3">
                     <label for="confirmPassword" class="form-label">Confirm Password</label>
-                    <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter your password" required>
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter your password" oninput="resetValidation('confirmPassword')">
+                    <div id="confirmPassword-error" class="error-message"></div>
                 </div>
+                
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-success">Sign Up</button>
                 </div>
@@ -159,5 +173,79 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
+    <script>
+        function displayError(fieldId, message) {
+            const inputField = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + '-error');
+            
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            inputField.style.borderColor = '#FF0000'; // Red border
+        }
+
+        function resetValidation(fieldId) {
+            const inputField = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + '-error');
+
+            errorDiv.textContent = '';
+            errorDiv.style.display = 'none';
+            
+            inputField.style.borderColor = ''; 
+        }
+
+        function validateForm() {
+            let isValid = true;
+            
+            const fields = [
+                { id: 'username', name: 'Username', required: true, type: 'text' },
+                { id: 'email', name: 'Email address', required: true, type: 'email' },
+                { id: 'password', name: 'Password', required: true, type: 'password' },
+                { id: 'confirmPassword', name: 'Confirm Password', required: true, type: 'password' }
+            ];
+
+            fields.forEach(field => resetValidation(field.id));
+
+            for (const field of fields) {
+                const input = document.getElementById(field.id);
+                const value = input.value.trim();
+
+                if (field.required && value === "") {
+                    displayError(field.id, field.name + " is required.");
+                    isValid = false;
+                    continue; 
+                }
+
+                if (field.type === 'email' && value !== "") {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+                    if (!emailRegex.test(value)) {
+                        displayError(field.id, "Invalid email format. E.g., joe@test.com");
+                        isValid = false;
+                    }
+                }
+            }
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== "" && confirmPassword !== "" && password !== confirmPassword) {
+                displayError('confirmPassword', "Passwords do not match.");
+                isValid = false;
+            } else if (password === "" && confirmPassword !== "") {
+                
+                 displayError('password', "Password is required.");
+                 isValid = false;
+            } else if (password !== "" && confirmPassword === "") {
+                displayError('confirmPassword', "Confirm Password is required.");
+                isValid = false;
+            }
+            
+            if (isValid) {
+                alert("Sign-up form submitted successfully!"); 
+            }
+            
+            return isValid;
+        }
+    </script>
 </body>
 </html>
